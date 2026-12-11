@@ -79,3 +79,7 @@ python -m benchmarks.timeline --out results/timeline.json
 `--cuda-graph` 对 decode 使用预捕获图，prefill 继续使用 eager。捕获需要额外的启动时间与显存。当前组合在单卡经过并发输出校验。服务健康端点返回 policy、chunk 和 cuda_graph，可用于确认实际配置。
 
 在空闲卡执行 `python -m benchmarks.compare --interactive --devices 6 --port 8773` 复现同卡消融。启动带 `--benchmark` 的实例后，可执行 `python -m benchmarks.graphcheck --url http://localhost:8773 --out results/graphcheck.json`。报告和原始数据位置见 REPORT.md。
+
+## 压缩、微批与投机解码实验
+
+单卡服务可分别启用 MLP 下投影的打包 INT4、动态 INT8、截断 SVD、空闲微批等待、批量 IPC 或 n-gram 候选验证。默认采用 BF16。各开关的同卡结果、适用范围和质量代价见 [实验报告](INFERENCE_EXPERIMENTS.md)。

@@ -9,7 +9,7 @@ from fastapi.responses import FileResponse, PlainTextResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 from .retrieval import Index
-from .workers import Pool
+from .workers import Options, Pool
 
 
 class Question(BaseModel):
@@ -28,7 +28,8 @@ def make_app(args):
     index=Index(args.repo)
     @asynccontextmanager
     async def lifespan(app):
-        app.state.pool=Pool(args.groups,args.model,args.policy,args.chunk,args.memory,args.routing,args.cuda_graph)
+        app.state.pool=Pool(args.groups,args.model,args.policy,args.chunk,args.memory,args.routing,args.cuda_graph,
+                            Options(args.compression,args.rank,args.spec_tokens,args.batch_wait_ms,args.batch_ipc))
         try:
             yield
         finally:
@@ -43,7 +44,8 @@ def make_app(args):
     async def health():
         p=app.state.pool
         return dict(ready=sorted(p.ready),alive=[x.is_alive() for x in p.procs],groups=args.groups,
-                    load=p.load,policy=args.policy,cuda_graph=args.cuda_graph,chunk=args.chunk,revision=index.rev,passages=len(index.passages))
+                    down_projection_bytes=p.down_bytes,metrics=p.metrics,compression=args.compression,
+                    batch_wait_ms=args.batch_wait_ms,spec_tokens=args.spec_tokens,load=p.load,policy=args.policy,cuda_graph=args.cuda_graph,chunk=args.chunk,revision=index.rev,passages=len(index.passages))
 
     @app.get('/source/{revision}/{i}',response_class=PlainTextResponse)
     def source(revision:str,i:int):
@@ -123,11 +125,20 @@ def main():
     p.add_argument('--cuda-graph',action='store_true',help='回放 decode CUDA Graph')
     p.add_argument('--chunk',type=int,default=256)
     p.add_argument('--memory',type=float,default=.65)
+    p.add_argument('--compression',choices=['none','int4','int8','svd'],default='none')
+    p.add_argument('--rank',type=int,default=512)
+    p.add_argument('--spec-tokens',type=int,choices=range(9),default=0)
+    p.add_argument('--batch-ipc',action='store_true',help='send one IPC message per model step')
+    p.add_argument('--batch-wait-ms',type=float,default=0)
     p.add_argument('--port',type=int,default=8765)
     p.add_argument('--benchmark',action='store_true')
     args=p.parse_args()
     args.groups=args.groups.split('/')
     devices=[d for g in args.groups for d in g.split(',')]
+    if (args.compression!='none' or args.spec_tokens) and any(',' in g for g in args.groups):
+        p.error('compression and speculative verification require TP1 per replica')
+    if not 0<=args.batch_wait_ms<=50 or args.rank<=0:
+        p.error('invalid wait window or rank')
     if any(not d.isdigit() for d in devices) or len(set(devices))!=len(devices):
         p.error('每个 GPU 编号只能属于一个副本')
     if not 0<args.memory<=1 or not 1<=args.chunk<=4096:
