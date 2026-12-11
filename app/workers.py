@@ -16,14 +16,15 @@ def send_tokens(conn, events, batch_ipc):
             conn.send(('token', *event))
 
 
-def worker(conn, gpus, model, policy, chunk, memory, rendezvous, ident, cuda_graph, batch_ipc, compression):
+def worker(conn, gpus, model, policy, chunk, memory, rendezvous, ident, cuda_graph, batch_ipc, compression, full_vocab_gather):
     os.environ['CUDA_VISIBLE_DEVICES'] = gpus
     os.environ.setdefault('OMP_NUM_THREADS','2')
     from nanovllm import LLM, SamplingParams
     engine = LLM(model, tensor_parallel_size=len(gpus.split(',')), max_num_seqs=16,
                  max_model_len=4096, max_num_batched_tokens=4096, gpu_memory_utilization=memory,
                  schedule_policy=policy, chunk_tokens=chunk, rendezvous=rendezvous,
-                 ipc_name=ident, compression=compression, greedy=True, enforce_eager=not cuda_graph)
+                 ipc_name=ident, compression=compression, greedy=True, enforce_eager=not cuda_graph,
+                 full_vocab_gather=full_vocab_gather)
     sched = engine.scheduler
     seqs = {}
     keys = {}
@@ -71,7 +72,7 @@ def worker(conn, gpus, model, policy, chunk, memory, rendezvous, ident, cuda_gra
 
 
 class Pool:
-    def __init__(self, groups, model, policy, chunk, memory, routing, cuda_graph=False, batch_ipc=True, compression="none"):
+    def __init__(self, groups, model, policy, chunk, memory, routing, cuda_graph=False, batch_ipc=True, compression="none", full_vocab_gather=False):
         self.jobs = {}
         self.load = [0]*len(groups)
         self.order = deque(range(len(groups)))
@@ -85,7 +86,7 @@ class Pool:
         for i,group in enumerate(groups):
             conn, child = ctx.Pipe()
             rdv = Path(self.tmp.name,f'rdv-{i}').as_uri()
-            proc = ctx.Process(target=worker,args=(child,group,model,policy,chunk,memory,rdv,'mj'+uuid.uuid4().hex,cuda_graph,batch_ipc,compression))
+            proc = ctx.Process(target=worker,args=(child,group,model,policy,chunk,memory,rdv,'mj'+uuid.uuid4().hex,cuda_graph,batch_ipc,compression,full_vocab_gather))
             proc.start()
             child.close()
             self.procs.append(proc)

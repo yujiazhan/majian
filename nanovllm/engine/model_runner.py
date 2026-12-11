@@ -201,7 +201,7 @@ class ModelRunner:
     @torch.inference_mode()
     def run_model(self, input_ids: torch.Tensor, positions: torch.Tensor, is_prefill: bool):
         if is_prefill or self.enforce_eager or input_ids.size(0) > 512:
-            return self.model.compute_logits(self.model(input_ids, positions))
+            return self.model(input_ids, positions)
         else:
             bs = input_ids.size(0)
             context = get_context()
@@ -215,16 +215,21 @@ class ModelRunner:
             graph_vars["context_lens"][:bs] = context.context_lens
             graph_vars["block_tables"][:bs, :context.block_tables.size(1)] = context.block_tables
             graph.replay()
-            return self.model.compute_logits(graph_vars["outputs"][:bs])
+            return graph_vars["outputs"][:bs]
 
     def run(self, seqs: list[Sequence], is_prefill: bool) -> list[int]:
         input_ids, positions = self.prepare_prefill(seqs) if is_prefill else self.prepare_decode(seqs)
         temperatures = self.prepare_sample(seqs) if self.rank == 0 and not self.config.greedy else None
-        logits = self.run_model(input_ids, positions, is_prefill)
-        token_ids = None
-        if self.rank == 0:
-            tokens = logits.argmax(-1) if self.config.greedy else self.sampler(logits, temperatures)
-            token_ids = tokens.tolist()
+        hidden = self.run_model(input_ids, positions, is_prefill)
+        with torch.inference_mode():
+            if self.config.greedy and self.world_size > 1 and not self.config.full_vocab_gather:
+                tokens = self.model.lm_head.greedy(hidden)
+            else:
+                logits = self.model.compute_logits(hidden)
+                tokens = None
+                if self.rank == 0:
+                    tokens = logits.argmax(-1) if self.config.greedy else self.sampler(logits, temperatures)
+            token_ids = tokens.tolist() if self.rank == 0 else None
         reset_context()
         return token_ids
 

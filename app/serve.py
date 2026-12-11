@@ -29,7 +29,7 @@ def make_app(args):
     @asynccontextmanager
     async def lifespan(app):
         app.state.pool=Pool(args.groups,args.model,args.policy,args.chunk,args.memory,args.routing,args.cuda_graph,
-                            args.batch_ipc,args.compression)
+                            args.batch_ipc,args.compression,args.full_vocab_gather)
         try:
             yield
         finally:
@@ -107,22 +107,41 @@ def make_app(args):
         return stream(ids,body.max_tokens,refs,False)
 
     if args.benchmark:
+        vocab_size = len(tokenizer)
         @app.post('/replay')
         async def replay(body:Replay):
-            if min(body.ids)<0 or max(body.ids)>=len(tokenizer):
+            if min(body.ids)<0 or max(body.ids)>=vocab_size:
                 raise HTTPException(422,'非法 token')
             return stream(body.ids,body.max_tokens,[],True)
     return app
+
+
+def parse_groups(spec):
+    layouts = {
+        "8x-tp1": "0/1/2/3/4/5/6/7",
+        "4x-tp2": "0,1/2,3/4,5/6,7",
+        "2x-tp4": "0,1,2,3/4,5,6,7",
+        "1x-tp8": "0,1,2,3,4,5,6,7",
+    }
+    groups = layouts.get(spec, spec).split("/")
+    devices = [device for group in groups for device in group.split(",")]
+    if any(not device.isascii() or not device.isdecimal() for device in devices):
+        raise argparse.ArgumentTypeError("请使用 GPU 编号、显式分组或八卡布局名")
+    if len({int(device) for device in devices}) != len(devices):
+        raise argparse.ArgumentTypeError("每个 GPU 编号只能属于一个副本")
+    return groups
 
 
 def main():
     p=argparse.ArgumentParser()
     p.add_argument('--repo',default='.')
     p.add_argument('--model',default='models/Qwen3-4B')
-    p.add_argument('--groups',default='0',help='例如 4,5/6,7 表示两组 TP2')
+    p.add_argument('--groups', type=parse_groups, default='0',
+                   help='例如 4,5/6,7 或八卡预设 8x-tp1、4x-tp2、2x-tp4、1x-tp8')
     p.add_argument('--policy',choices=['baseline','chunk','fair','interactive'],default='fair')
     p.add_argument('--routing',choices=['round-robin','tokens'],default='tokens')
     p.add_argument('--cuda-graph',action='store_true',help='回放 decode CUDA Graph')
+    p.add_argument('--full-vocab-gather',action='store_true',help='TP 贪心解码时收集完整词表以作对照')
     p.add_argument('--batch-ipc',action=argparse.BooleanOptionalAction,default=True)
     p.add_argument('--compression',choices=['none','int4','int8'],default='none')
     p.add_argument('--chunk',type=int,default=256)
@@ -130,12 +149,8 @@ def main():
     p.add_argument('--port',type=int,default=8765)
     p.add_argument('--benchmark',action='store_true')
     args=p.parse_args()
-    args.groups=args.groups.split('/')
-    devices=[d for g in args.groups for d in g.split(',')]
     if args.compression != 'none' and any(',' in group for group in args.groups):
         p.error('quantization requires one GPU per replica')
-    if any(not d.isdigit() for d in devices) or len(set(devices))!=len(devices):
-        p.error('每个 GPU 编号只能属于一个副本')
     if not 0<args.memory<=1 or not 1<=args.chunk<=4096:
         p.error('无效的显存比例或分块长度')
     uvicorn.run(make_app(args),host='127.0.0.1',port=args.port,access_log=False)

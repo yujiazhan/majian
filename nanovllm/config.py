@@ -17,6 +17,7 @@ class Config:
     ipc_name: str = "nanovllm"
     compression: str = "none"
     greedy: bool = False
+    full_vocab_gather: bool = False
     enforce_eager: bool = False
     hf_config: AutoConfig | None = None
     eos: int = -1

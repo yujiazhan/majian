@@ -53,12 +53,30 @@ class ParallelLMHead(VocabParallelEmbedding):
         assert not bias
         super().__init__(num_embeddings, embedding_dim)
 
-    def forward(self, x: torch.Tensor):
+    def _local_logits(self, x: torch.Tensor):
         context = get_context()
         if context.is_prefill:
             last_indices = context.cu_seqlens_q[1:] - 1
             x = x[last_indices].contiguous()
-        logits = F.linear(x, self.weight)
+        return F.linear(x, self.weight)
+
+    def greedy(self, x: torch.Tensor):
+        # Rows and vocabulary shards are contiguous. argmax resolves ties by
+        # the first index locally and the first rank globally.
+        logits = self._local_logits(x)
+        values, indices = logits.max(dim=-1)
+        candidates = torch.stack((values.float().view(torch.int32),
+                                  (indices + self.vocab_start_idx).int()), dim=-1)
+        gathered = [torch.empty_like(candidates) for _ in range(self.tp_size)] if self.tp_rank == 0 else None
+        dist.gather(candidates, gathered, dst=0)
+        if self.tp_rank != 0:
+            return None
+        pairs = torch.stack(gathered, dim=1)
+        winners = pairs[:, :, 0].contiguous().view(torch.float32).argmax(dim=1, keepdim=True)
+        return pairs[:, :, 1].gather(1, winners).squeeze(1).long()
+
+    def forward(self, x: torch.Tensor):
+        logits = self._local_logits(x)
         if self.tp_size > 1:
             all_logits = [torch.empty_like(logits) for _ in range(self.tp_size)] if self.tp_rank == 0 else None
             dist.gather(logits, all_logits, 0)
