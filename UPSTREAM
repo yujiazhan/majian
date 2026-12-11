@@ -1,0 +1,3 @@
+nanovllm/ integrates nano-vLLM (MIT), commit bb823b3e06983d71485a8e1f23715ebd87d98ef8
+https://github.com/GeeeekExplorer/nano-vllm
+Changes include alternating prefill/decode admission, replica-scoped IPC, greedy inference, and shared TP cache capacity.

@@ -1,0 +1,6 @@
+.conda/
+/models/
+results/
+__pycache__/
+*.pyc
+.venv/
