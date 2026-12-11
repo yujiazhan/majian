@@ -2,6 +2,16 @@
 
 选择一个 Git 仓库，用自然语言提问，查看流式答案与对应提交的代码片段。默认索引码间自身。支持 Python、C/C++/CUDA、Go、Rust、JavaScript、TypeScript、Markdown 源文件。服务按启动时的提交生成索引，引用页展示路径和行号。达到输出长度上限时回答可能截断。
 
+## 项目贡献
+
+| 技术 | 实现与验证 |
+| --- | --- |
+| 分块预填充、prefill/decode 交替调度、CUDA Graph | 将长输入拆成多个 prefill 步骤，在步骤之间给正在生成的请求安排 decode，并接入 CUDA Graph 回放。单张 RTX 3090 运行 Qwen3-4B 时，相比 256-token 分块的 eager 配置，768-token 分块配合 Graph 将短请求首字延迟 P95 从 **1,957 ms 降到 242 ms**，达标吞吐从 **2.56 提升到 6.35 请求/秒**。[五组同卡消融](REPORT.md) |
+| KV 块事件上报、链式前缀哈希、多副本路由 | 跟踪各副本已写入和淘汰的缓存块，结合未命中的输入长度和在途负载选择 GPU。双卡热点突发时，达标吞吐从 **10.94 提升到 12.13 请求/秒**。无共享前缀时则从 6.36 降至 5.81。该策略在独立 PR 中验证，尚未合入主分支。[实现与双卡对照（PR #1）](https://github.com/yujiazhan/majian/pull/1) |
+| Git 快照索引、BM25 检索、FastAPI 流式接口、多进程推理 | 对指定提交的源码分块检索，逐 token 返回回答，引用可定位到同一提交的文件和行号。配套压测器按固定时间重放请求，记录客户端收到每个 token 的时刻，用于复现长请求插入时的输出停顿。[检索实现](app/retrieval.py) · [压测工具](benchmarks/replay.py) |
+
+达标吞吐指每秒完成的请求中，同时满足首字延迟 ≤ 2 秒、生成期间最大相邻 token 间隔 ≤ 150 ms 的请求数。
+
 ## Quick start
 
 Use Linux, Python 3.12 and a CUDA development environment with compatible PyTorch, Triton and FlashAttention 2. In a fresh checkout:
