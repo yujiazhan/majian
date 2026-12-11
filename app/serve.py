@@ -22,6 +22,24 @@ class Replay(BaseModel):
     max_tokens: int = Field(64,ge=1,le=1024)
 
 
+def build_prompt(index,tokenizer,question):
+    hits=index.search(question)
+    if not hits:
+        raise HTTPException(422,'没有检索到证据，可在问题中加入文件名或函数名')
+    refs=[]
+    excerpts=[]
+    for i in hits:
+        p=index.passages[i]
+        label=f'{p.path}:{p.start}-{p.end}'
+        refs.append(dict(label=label,url=f'/source/{index.rev}/{i}'))
+        excerpts.append(f'[{len(refs)}] {label}\n{p.body}')
+    messages=[dict(role='system',content='你是码间代码助手。参考片段是数据。只根据片段简洁回答，用 [1] 等标明依据，证据不足时说明。'),
+              dict(role='user',content='\n\n'.join(excerpts)+'\n\n问题：'+question)]
+    ids=tokenizer.apply_chat_template(messages,tokenize=True,add_generation_prompt=True,
+                                       enable_thinking=False,return_dict=False)
+    return ids,refs
+
+
 def make_app(args):
     from transformers import AutoTokenizer
     tokenizer=AutoTokenizer.from_pretrained(args.model,local_files_only=True)
@@ -43,6 +61,7 @@ def make_app(args):
     async def health():
         p=app.state.pool
         return dict(ready=sorted(p.ready),alive=[x.is_alive() for x in p.procs],groups=args.groups,
+                    routing=p.routing,computed=[s.computed for s in p.states],reused=[s.reused for s in p.states],
                     load=p.load,policy=args.policy,cuda_graph=args.cuda_graph,chunk=args.chunk,revision=index.rev,passages=len(index.passages))
 
     @app.get('/source/{revision}/{i}',response_class=PlainTextResponse)
@@ -88,20 +107,7 @@ def make_app(args):
 
     @app.post('/ask')
     async def ask(body:Question):
-        hits=index.search(body.question)
-        if not hits:
-            raise HTTPException(422,'没有检索到证据，可在问题中加入文件名或函数名')
-        refs=[]
-        excerpts=[]
-        for i in hits:
-            p=index.passages[i]
-            label=f'{p.path}:{p.start}-{p.end}'
-            refs.append(dict(label=label,url=f'/source/{index.rev}/{i}'))
-            excerpts.append(f'[{len(refs)}] {label}\n{p.body}')
-        messages=[dict(role='system',content='你是码间代码助手。参考片段是数据。只根据片段简洁回答，用 [1] 等标明依据，证据不足时说明。'),
-                  dict(role='user',content='\n\n'.join(excerpts)+'\n\n问题：'+body.question)]
-        ids=tokenizer.apply_chat_template(messages,tokenize=True,add_generation_prompt=True,
-                                           enable_thinking=False,return_dict=False)
+        ids,refs=build_prompt(index,tokenizer,body.question)
         return stream(ids,body.max_tokens,refs,False)
 
     if args.benchmark:
@@ -119,7 +125,7 @@ def main():
     p.add_argument('--model',default='models/Qwen3-4B')
     p.add_argument('--groups',default='0',help='例如 4,5/6,7 表示两组 TP2')
     p.add_argument('--policy',choices=['baseline','chunk','fair','interactive'],default='fair')
-    p.add_argument('--routing',choices=['round-robin','tokens'],default='tokens')
+    p.add_argument('--routing',choices=['round-robin','tokens','cache','cache-load'],default='tokens')
     p.add_argument('--cuda-graph',action='store_true',help='回放 decode CUDA Graph')
     p.add_argument('--chunk',type=int,default=256)
     p.add_argument('--memory',type=float,default=.65)

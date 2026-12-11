@@ -69,3 +69,7 @@ python -m benchmarks.timeline --out results/timeline.json
 `--cuda-graph` 对 decode 使用预捕获图，prefill 继续使用 eager。捕获需要额外的启动时间与显存。当前组合在单卡经过并发输出校验。服务健康端点返回 policy、chunk 和 cuda_graph，可用于确认实际配置。
 
 在空闲卡执行 `python -m benchmarks.compare --interactive --devices 6 --port 8773` 复现同卡消融。启动带 `--benchmark` 的实例后，可执行 `python -m benchmarks.graphcheck --url http://localhost:8773 --out results/graphcheck.json`。报告和原始数据位置见 REPORT.md。
+
+## 多副本路由
+
+运行 `./run.sh --groups 0/1 --chunk 768 --cuda-graph --routing cache-load` 测试缓存与负载联合路由。支持轮询、token 负载、缓存优先和联合策略。[双卡实测与复现](ROUTING.md)

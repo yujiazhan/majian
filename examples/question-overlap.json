@@ -1,0 +1,125 @@
+{
+  "revision": "1d5793162015173c969698ed98a7a51a98719d72",
+  "rows": [
+    {
+      "question": "Scheduler.schedule 是如何选择 prefill 和 decode 的？",
+      "prompt_tokens": 2091,
+      "shareable_tokens": 0,
+      "sources": [
+        "benchmarks/retrieval_eval.py:1-34",
+        "README.md:1-40",
+        "benchmarks/demo.py:1-39"
+      ]
+    },
+    {
+      "question": "Scheduler.schedule 在哪些条件下安排 prefill？",
+      "prompt_tokens": 1289,
+      "shareable_tokens": 512,
+      "sources": [
+        "benchmarks/retrieval_eval.py:1-34",
+        "tests/test_project.py:1-40",
+        "nanovllm/engine/scheduler.py:97-129"
+      ]
+    },
+    {
+      "question": "Scheduler.schedule 如何避免 decode 长时间等待？",
+      "prompt_tokens": 1857,
+      "shareable_tokens": 1280,
+      "sources": [
+        "benchmarks/retrieval_eval.py:1-34",
+        "README.md:1-40",
+        "nanovllm/engine/scheduler.py:33-72"
+      ]
+    },
+    {
+      "question": "BlockManager.allocate 如何复用缓存块？",
+      "prompt_tokens": 1425,
+      "shareable_tokens": 512,
+      "sources": [
+        "benchmarks/retrieval_eval.py:1-34",
+        "app/retrieval.py:1-40",
+        "nanovllm/engine/model_runner.py:97-136"
+      ]
+    },
+    {
+      "question": "BlockManager.allocate 怎么处理已经空闲的前缀块？",
+      "prompt_tokens": 1804,
+      "shareable_tokens": 512,
+      "sources": [
+        "benchmarks/retrieval_eval.py:1-34",
+        "README.md:33-72",
+        "README.md:65-72"
+      ]
+    },
+    {
+      "question": "BlockManager.can_allocate 如何判断显存空间是否足够？",
+      "prompt_tokens": 1284,
+      "shareable_tokens": 512,
+      "sources": [
+        "benchmarks/retrieval_eval.py:1-34",
+        "nanovllm/engine/scheduler.py:33-72",
+        "nanovllm/engine/scheduler.py:65-104"
+      ]
+    },
+    {
+      "question": "Pool.submit 如何选择副本？",
+      "prompt_tokens": 1872,
+      "shareable_tokens": 1280,
+      "sources": [
+        "benchmarks/retrieval_eval.py:1-34",
+        "README.md:1-40",
+        "app/serve.py:33-72"
+      ]
+    },
+    {
+      "question": "Pool.submit 如何平衡多个副本的负载？",
+      "prompt_tokens": 2468,
+      "shareable_tokens": 1280,
+      "sources": [
+        "benchmarks/retrieval_eval.py:1-34",
+        "README.md:1-40",
+        "README.md:33-72"
+      ]
+    },
+    {
+      "question": "Pool.release 在请求结束时释放哪些状态？",
+      "prompt_tokens": 2468,
+      "shareable_tokens": 0,
+      "sources": [
+        "README.md:1-40",
+        "README.md:33-72",
+        "benchmarks/retrieval_eval.py:1-34"
+      ]
+    },
+    {
+      "question": "ModelRunner.capture_cudagraph 捕获哪些 batch size？",
+      "prompt_tokens": 1347,
+      "shareable_tokens": 0,
+      "sources": [
+        "nanovllm/engine/model_runner.py:1-40",
+        "nanovllm/engine/model_runner.py:225-264",
+        "benchmarks/retrieval_eval.py:1-34"
+      ]
+    },
+    {
+      "question": "prepare_prefill 如何处理 slot_mapping？",
+      "prompt_tokens": 1640,
+      "shareable_tokens": 0,
+      "sources": [
+        "nanovllm/engine/model_runner.py:193-232",
+        "nanovllm/engine/model_runner.py:161-200",
+        "nanovllm/engine/model_runner.py:129-168"
+      ]
+    },
+    {
+      "question": "Index.search 如何给代码片段评分？",
+      "prompt_tokens": 1914,
+      "shareable_tokens": 512,
+      "sources": [
+        "benchmarks/retrieval_eval.py:1-34",
+        "app/serve.py:65-104",
+        "README.md:1-40"
+      ]
+    }
+  ]
+}

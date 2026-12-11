@@ -1,0 +1,414 @@
+{
+  "rows": [
+    {
+      "policy": "round-robin",
+      "scenario": "independent",
+      "rounds": [
+        {
+          "computed": 19200,
+          "reused": 0,
+          "ttft_ms": 481.16096993908286,
+          "gap_ms": 93.87730900198221,
+          "goodput": 6.358967768218494
+        },
+        {
+          "computed": 19200,
+          "reused": 0,
+          "ttft_ms": 481.2722790520638,
+          "gap_ms": 94.80558102950454,
+          "goodput": 6.358013789316207
+        },
+        {
+          "computed": 19200,
+          "reused": 0,
+          "ttft_ms": 499.4429718935862,
+          "gap_ms": 100.74699192773551,
+          "goodput": 6.304837330721407
+        }
+      ],
+      "median": {
+        "computed": 19200,
+        "reused": 0,
+        "ttft_ms": 481.272,
+        "gap_ms": 94.806,
+        "goodput": 6.358
+      }
+    },
+    {
+      "policy": "round-robin",
+      "scenario": "shared",
+      "rounds": [
+        {
+          "computed": 768,
+          "reused": 18432,
+          "ttft_ms": 137.13720405939966,
+          "gap_ms": 90.81846405752003,
+          "goodput": 8.19270030725769
+        },
+        {
+          "computed": 768,
+          "reused": 18432,
+          "ttft_ms": 142.73809001315385,
+          "gap_ms": 90.58073803316802,
+          "goodput": 8.178124056538346
+        },
+        {
+          "computed": 768,
+          "reused": 18432,
+          "ttft_ms": 139.6071360213682,
+          "gap_ms": 91.73150395508856,
+          "goodput": 8.165740064351183
+        }
+      ],
+      "median": {
+        "computed": 768,
+        "reused": 18432,
+        "ttft_ms": 139.607,
+        "gap_ms": 90.818,
+        "goodput": 8.178
+      }
+    },
+    {
+      "policy": "round-robin",
+      "scenario": "burst",
+      "rounds": [
+        {
+          "computed": 768,
+          "reused": 18432,
+          "ttft_ms": 335.3660189313814,
+          "gap_ms": 151.9693520385772,
+          "goodput": 10.796576188323561
+        },
+        {
+          "computed": 768,
+          "reused": 18432,
+          "ttft_ms": 330.49210999161005,
+          "gap_ms": 154.93888198398054,
+          "goodput": 10.839137416020405
+        },
+        {
+          "computed": 768,
+          "reused": 18432,
+          "ttft_ms": 350.4715550225228,
+          "gap_ms": 160.28654505498707,
+          "goodput": 10.748298152556254
+        }
+      ],
+      "median": {
+        "computed": 768,
+        "reused": 18432,
+        "ttft_ms": 335.366,
+        "gap_ms": 154.939,
+        "goodput": 10.797
+      }
+    },
+    {
+      "policy": "tokens",
+      "scenario": "independent",
+      "rounds": [
+        {
+          "computed": 19200,
+          "reused": 0,
+          "ttft_ms": 477.13408595882356,
+          "gap_ms": 95.27891094330698,
+          "goodput": 6.374660307029789
+        },
+        {
+          "computed": 19200,
+          "reused": 0,
+          "ttft_ms": 482.48716397210956,
+          "gap_ms": 95.03004990983754,
+          "goodput": 6.357476635926006
+        },
+        {
+          "computed": 19200,
+          "reused": 0,
+          "ttft_ms": 482.97332192305475,
+          "gap_ms": 96.8120900215581,
+          "goodput": 6.347002380944848
+        }
+      ],
+      "median": {
+        "computed": 19200,
+        "reused": 0,
+        "ttft_ms": 482.487,
+        "gap_ms": 95.279,
+        "goodput": 6.357
+      }
+    },
+    {
+      "policy": "tokens",
+      "scenario": "shared",
+      "rounds": [
+        {
+          "computed": 768,
+          "reused": 18432,
+          "ttft_ms": 138.23746796697378,
+          "gap_ms": 92.22081198822707,
+          "goodput": 8.133437705207582
+        },
+        {
+          "computed": 768,
+          "reused": 18432,
+          "ttft_ms": 141.70434209518135,
+          "gap_ms": 92.93623396661133,
+          "goodput": 8.183176299516855
+        },
+        {
+          "computed": 768,
+          "reused": 18432,
+          "ttft_ms": 137.82842201180756,
+          "gap_ms": 92.5881810253486,
+          "goodput": 8.1907816135278
+        }
+      ],
+      "median": {
+        "computed": 768,
+        "reused": 18432,
+        "ttft_ms": 138.237,
+        "gap_ms": 92.588,
+        "goodput": 8.183
+      }
+    },
+    {
+      "policy": "tokens",
+      "scenario": "burst",
+      "rounds": [
+        {
+          "computed": 768,
+          "reused": 18432,
+          "ttft_ms": 335.6162210693583,
+          "gap_ms": 154.35353002976626,
+          "goodput": 10.940937590408172
+        },
+        {
+          "computed": 768,
+          "reused": 18432,
+          "ttft_ms": 333.73700303491205,
+          "gap_ms": 155.6725779082626,
+          "goodput": 10.94976392146221
+        },
+        {
+          "computed": 768,
+          "reused": 18432,
+          "ttft_ms": 337.55409088917077,
+          "gap_ms": 155.19547904841602,
+          "goodput": 10.867189698935642
+        }
+      ],
+      "median": {
+        "computed": 768,
+        "reused": 18432,
+        "ttft_ms": 335.616,
+        "gap_ms": 155.195,
+        "goodput": 10.941
+      }
+    },
+    {
+      "policy": "cache",
+      "scenario": "independent",
+      "rounds": [
+        {
+          "computed": 19200,
+          "reused": 0,
+          "ttft_ms": 484.3011520570144,
+          "gap_ms": 133.0132489092648,
+          "goodput": 6.348759238654851
+        },
+        {
+          "computed": 19200,
+          "reused": 0,
+          "ttft_ms": 490.10180798359215,
+          "gap_ms": 96.82135097682476,
+          "goodput": 6.366765784543062
+        },
+        {
+          "computed": 19200,
+          "reused": 0,
+          "ttft_ms": 496.8895569909364,
+          "gap_ms": 95.47904296778142,
+          "goodput": 6.3061119183172565
+        }
+      ],
+      "median": {
+        "computed": 19200,
+        "reused": 0,
+        "ttft_ms": 490.102,
+        "gap_ms": 96.821,
+        "goodput": 6.349
+      }
+    },
+    {
+      "policy": "cache",
+      "scenario": "shared",
+      "rounds": [
+        {
+          "computed": 768,
+          "reused": 18432,
+          "ttft_ms": 139.57609690260142,
+          "gap_ms": 91.30432503297925,
+          "goodput": 8.184714709314372
+        },
+        {
+          "computed": 768,
+          "reused": 18432,
+          "ttft_ms": 141.3785780314356,
+          "gap_ms": 99.4390919804573,
+          "goodput": 8.223971756589034
+        },
+        {
+          "computed": 768,
+          "reused": 18432,
+          "ttft_ms": 137.69415800925344,
+          "gap_ms": 95.2751770382747,
+          "goodput": 8.166676237812613
+        }
+      ],
+      "median": {
+        "computed": 768,
+        "reused": 18432,
+        "ttft_ms": 139.576,
+        "gap_ms": 95.275,
+        "goodput": 8.185
+      }
+    },
+    {
+      "policy": "cache",
+      "scenario": "burst",
+      "rounds": [
+        {
+          "computed": 768,
+          "reused": 18432,
+          "ttft_ms": 335.532417986542,
+          "gap_ms": 156.5644989022985,
+          "goodput": 10.463060896869942
+        },
+        {
+          "computed": 768,
+          "reused": 18432,
+          "ttft_ms": 329.97915998566896,
+          "gap_ms": 151.54765895567834,
+          "goodput": 10.505356191135034
+        },
+        {
+          "computed": 768,
+          "reused": 18432,
+          "ttft_ms": 321.43784302752465,
+          "gap_ms": 150.81883792299777,
+          "goodput": 10.493778315253834
+        }
+      ],
+      "median": {
+        "computed": 768,
+        "reused": 18432,
+        "ttft_ms": 329.979,
+        "gap_ms": 151.548,
+        "goodput": 10.494
+      }
+    },
+    {
+      "policy": "cache-load",
+      "scenario": "independent",
+      "rounds": [
+        {
+          "computed": 19200,
+          "reused": 0,
+          "ttft_ms": 494.51724998652935,
+          "gap_ms": 97.3188040079549,
+          "goodput": 6.359988201932143
+        },
+        {
+          "computed": 19200,
+          "reused": 0,
+          "ttft_ms": 655.1549419527873,
+          "gap_ms": 105.03526695538312,
+          "goodput": 5.809852886409572
+        },
+        {
+          "computed": 19200,
+          "reused": 0,
+          "ttft_ms": 659.8152730148286,
+          "gap_ms": 101.93543997593224,
+          "goodput": 5.797222006133113
+        }
+      ],
+      "median": {
+        "computed": 19200,
+        "reused": 0,
+        "ttft_ms": 655.155,
+        "gap_ms": 101.935,
+        "goodput": 5.81
+      }
+    },
+    {
+      "policy": "cache-load",
+      "scenario": "shared",
+      "rounds": [
+        {
+          "computed": 2304,
+          "reused": 16896,
+          "ttft_ms": 228.19569194689393,
+          "gap_ms": 93.09668291825801,
+          "goodput": 8.13510285306769
+        },
+        {
+          "computed": 2304,
+          "reused": 16896,
+          "ttft_ms": 235.0949140964076,
+          "gap_ms": 92.31798292603344,
+          "goodput": 8.154445164352195
+        },
+        {
+          "computed": 2304,
+          "reused": 16896,
+          "ttft_ms": 227.5352799333632,
+          "gap_ms": 90.51970299333334,
+          "goodput": 8.123514413224697
+        }
+      ],
+      "median": {
+        "computed": 2304,
+        "reused": 16896,
+        "ttft_ms": 228.196,
+        "gap_ms": 92.318,
+        "goodput": 8.135
+      }
+    },
+    {
+      "policy": "cache-load",
+      "scenario": "burst",
+      "rounds": [
+        {
+          "computed": 2304,
+          "reused": 16896,
+          "ttft_ms": 332.7575580915436,
+          "gap_ms": 150.6317970342934,
+          "goodput": 12.125077847033154
+        },
+        {
+          "computed": 2304,
+          "reused": 16896,
+          "ttft_ms": 329.97606392018497,
+          "gap_ms": 150.9480179520324,
+          "goodput": 12.165651875487029
+        },
+        {
+          "computed": 2304,
+          "reused": 16896,
+          "ttft_ms": 338.06484495289624,
+          "gap_ms": 154.73300404846668,
+          "goodput": 12.111731688397622
+        }
+      ],
+      "median": {
+        "computed": 2304,
+        "reused": 16896,
+        "ttft_ms": 332.758,
+        "gap_ms": 150.948,
+        "goodput": 12.125
+      }
+    }
+  ],
+  "identical_token_sequences": 89,
+  "compared_sequences": 108
+}
