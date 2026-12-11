@@ -15,6 +15,7 @@ class Config:
     chunk_tokens: int = 256
     rendezvous: str = "tcp://localhost:2333"
     ipc_name: str = "nanovllm"
+    compression: str = "none"
     greedy: bool = False
     enforce_eager: bool = False
     hf_config: AutoConfig | None = None
@@ -23,6 +24,10 @@ class Config:
     num_kvcache_blocks: int = -1
 
     def __post_init__(self):
+        if self.compression not in ("none", "int4", "int8"):
+            raise ValueError("Unsupported compression")
+        if self.compression != "none" and self.tensor_parallel_size != 1:
+            raise ValueError("Quantized down projections require TP1 per replica")
         assert os.path.isdir(self.model)
         assert self.kvcache_block_size % 256 == 0
         assert 1 <= self.tensor_parallel_size <= 8

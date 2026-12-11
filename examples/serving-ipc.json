@@ -1,0 +1,69 @@
+{
+  "model": "Qwen3-4B",
+  "gpu": "1 x RTX 3090",
+  "dtype": "BF16",
+  "prompts_per_round": 8,
+  "tokens_per_prompt": 32,
+  "rounds": 3,
+  "burst_ttft_ms": "per-round P95, then median over rounds",
+  "measurements": {
+    "per-token": {
+      "median": {
+        "single_tps": 65.66,
+        "burst_tps": 336.73,
+        "burst_ttft_ms": 385.18
+      },
+      "rounds": [
+        {
+          "single_tps": 65.662,
+          "burst_tps": 311.149,
+          "burst_ttft_ms": 447.14
+        },
+        {
+          "single_tps": 65.664,
+          "burst_tps": 362.742,
+          "burst_ttft_ms": 328.589
+        },
+        {
+          "single_tps": 66.042,
+          "burst_tps": 336.735,
+          "burst_ttft_ms": 385.18
+        }
+      ]
+    },
+    "per-step": {
+      "median": {
+        "single_tps": 66.32,
+        "burst_tps": 341.92,
+        "burst_ttft_ms": 378.12
+      },
+      "rounds": [
+        {
+          "single_tps": 66.316,
+          "burst_tps": 341.916,
+          "burst_ttft_ms": 378.12
+        },
+        {
+          "single_tps": 66.344,
+          "burst_tps": 367.561,
+          "burst_ttft_ms": 324.831
+        },
+        {
+          "single_tps": 66.021,
+          "burst_tps": 338.586,
+          "burst_ttft_ms": 380.433
+        }
+      ]
+    }
+  },
+  "cross_mode_greedy_token_ids": {
+    "single": {
+      "identical_sequences": 24,
+      "compared_sequences": 24
+    },
+    "burst": {
+      "identical_sequences": 24,
+      "compared_sequences": 24
+    }
+  }
+}

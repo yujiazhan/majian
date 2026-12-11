@@ -8,14 +8,22 @@ from collections import deque
 from pathlib import Path
 
 
-def worker(conn, gpus, model, policy, chunk, memory, rendezvous, ident, cuda_graph):
+def send_tokens(conn, events, batch_ipc):
+    if batch_ipc and events:
+        conn.send(('tokens', events))
+    else:
+        for event in events:
+            conn.send(('token', *event))
+
+
+def worker(conn, gpus, model, policy, chunk, memory, rendezvous, ident, cuda_graph, batch_ipc, compression):
     os.environ['CUDA_VISIBLE_DEVICES'] = gpus
     os.environ.setdefault('OMP_NUM_THREADS','2')
     from nanovllm import LLM, SamplingParams
     engine = LLM(model, tensor_parallel_size=len(gpus.split(',')), max_num_seqs=16,
                  max_model_len=4096, max_num_batched_tokens=4096, gpu_memory_utilization=memory,
                  schedule_policy=policy, chunk_tokens=chunk, rendezvous=rendezvous,
-                 ipc_name=ident, greedy=True, enforce_eager=not cuda_graph)
+                 ipc_name=ident, compression=compression, greedy=True, enforce_eager=not cuda_graph)
     sched = engine.scheduler
     seqs = {}
     keys = {}
@@ -23,7 +31,7 @@ def worker(conn, gpus, model, policy, chunk, memory, rendezvous, ident, cuda_gra
         seqs.pop(key,None)
         keys.pop(seq.seq_id,None)
 
-    conn.send(('ready',engine.config.num_kvcache_blocks))
+    conn.send(('ready',engine.config.num_kvcache_blocks,engine.model_runner.down_bytes))
     while True:
         if engine.is_finished():
             conn.poll(None)
@@ -52,16 +60,18 @@ def worker(conn, gpus, model, policy, chunk, memory, rendezvous, ident, cuda_gra
         prev = [seq.num_tokens for seq in batch]
         ids = engine.model_runner.call('run',batch,prefill)
         sched.postprocess(batch,ids,prefill)
+        events = []
         for seq,n in zip(batch,prev):
             if seq.num_tokens>n:
                 key = keys[seq.seq_id]
-                conn.send(('token',key,seq.last_token,seq.is_finished))
+                events.append((key,seq.last_token,seq.is_finished))
                 if seq.is_finished:
                     forget(key,seq)
+        send_tokens(conn,events,batch_ipc)
 
 
 class Pool:
-    def __init__(self, groups, model, policy, chunk, memory, routing, cuda_graph=False):
+    def __init__(self, groups, model, policy, chunk, memory, routing, cuda_graph=False, batch_ipc=True, compression="none"):
         self.jobs = {}
         self.load = [0]*len(groups)
         self.order = deque(range(len(groups)))
@@ -70,11 +80,12 @@ class Pool:
         self.tmp = tempfile.TemporaryDirectory(prefix='majian-')
         self.loop = asyncio.get_running_loop()
         self.capacity = {}
+        self.down_bytes = {}
         ctx = mp.get_context('spawn')
         for i,group in enumerate(groups):
             conn, child = ctx.Pipe()
             rdv = Path(self.tmp.name,f'rdv-{i}').as_uri()
-            proc = ctx.Process(target=worker,args=(child,group,model,policy,chunk,memory,rdv,'mj'+uuid.uuid4().hex,cuda_graph))
+            proc = ctx.Process(target=worker,args=(child,group,model,policy,chunk,memory,rdv,'mj'+uuid.uuid4().hex,cuda_graph,batch_ipc,compression))
             proc.start()
             child.close()
             self.procs.append(proc)
@@ -91,6 +102,11 @@ class Pool:
                 if msg[0]=='ready':
                     self.ready.add(i)
                     self.capacity[i] = msg[1]*256
+                    self.down_bytes[i] = msg[2]
+                elif msg[0]=='tokens':
+                    for key,token,finished in msg[1]:
+                        if key in self.jobs:
+                            self.jobs[key][2].put_nowait((token,finished))
                 elif msg[1] in self.jobs:
                     self.jobs[msg[1]][2].put_nowait(msg[2:])
         except (EOFError,OSError):

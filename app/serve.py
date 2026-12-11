@@ -28,7 +28,8 @@ def make_app(args):
     index=Index(args.repo)
     @asynccontextmanager
     async def lifespan(app):
-        app.state.pool=Pool(args.groups,args.model,args.policy,args.chunk,args.memory,args.routing,args.cuda_graph)
+        app.state.pool=Pool(args.groups,args.model,args.policy,args.chunk,args.memory,args.routing,args.cuda_graph,
+                            args.batch_ipc,args.compression)
         try:
             yield
         finally:
@@ -43,6 +44,7 @@ def make_app(args):
     async def health():
         p=app.state.pool
         return dict(ready=sorted(p.ready),alive=[x.is_alive() for x in p.procs],groups=args.groups,
+                    batch_ipc=args.batch_ipc,compression=args.compression,down_projection_bytes=p.down_bytes,
                     load=p.load,policy=args.policy,cuda_graph=args.cuda_graph,chunk=args.chunk,revision=index.rev,passages=len(index.passages))
 
     @app.get('/source/{revision}/{i}',response_class=PlainTextResponse)
@@ -121,6 +123,8 @@ def main():
     p.add_argument('--policy',choices=['baseline','chunk','fair','interactive'],default='fair')
     p.add_argument('--routing',choices=['round-robin','tokens'],default='tokens')
     p.add_argument('--cuda-graph',action='store_true',help='回放 decode CUDA Graph')
+    p.add_argument('--batch-ipc',action=argparse.BooleanOptionalAction,default=True)
+    p.add_argument('--compression',choices=['none','int4','int8'],default='none')
     p.add_argument('--chunk',type=int,default=256)
     p.add_argument('--memory',type=float,default=.65)
     p.add_argument('--port',type=int,default=8765)
@@ -128,6 +132,8 @@ def main():
     args=p.parse_args()
     args.groups=args.groups.split('/')
     devices=[d for g in args.groups for d in g.split(',')]
+    if args.compression != 'none' and any(',' in group for group in args.groups):
+        p.error('quantization requires one GPU per replica')
     if any(not d.isdigit() for d in devices) or len(set(devices))!=len(devices):
         p.error('每个 GPU 编号只能属于一个副本')
     if not 0<args.memory<=1 or not 1<=args.chunk<=4096:
