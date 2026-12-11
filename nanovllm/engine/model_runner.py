@@ -31,7 +31,7 @@ class ModelRunner:
         torch.set_default_device("cuda")
         self.model = Qwen3ForCausalLM(hf_config)
         load_model(self.model, config.model)
-        self.down_bytes = configure_down_projections(self.model, config.compression)
+        self.down_bytes = configure_down_projections(self.model, config.compression, config.svd_rank)
         self.sampler = Sampler()
         self.warmup_model()
         self.allocate_kv_cache()
@@ -216,6 +216,19 @@ class ModelRunner:
             graph_vars["block_tables"][:bs, :context.block_tables.size(1)] = context.block_tables
             graph.replay()
             return graph_vars["outputs"][:bs]
+
+    @torch.inference_mode()
+    def verify(self, seq):
+        if self.world_size != 1 or not self.config.greedy:
+            raise ValueError("prompt lookup requires TP1 greedy inference")
+        ids,positions=self.prepare_prefill([seq])
+        try:
+            hidden=self.model(ids,positions)
+            # The normal prefill head selects only the final query position.
+            logits=torch.nn.functional.linear(hidden,self.model.lm_head.weight)
+            return logits.argmax(-1).tolist()
+        finally:
+            reset_context()
 
     def run(self, seqs: list[Sequence], is_prefill: bool) -> list[int]:
         input_ids, positions = self.prepare_prefill(seqs) if is_prefill else self.prepare_decode(seqs)

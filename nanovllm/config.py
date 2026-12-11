@@ -16,6 +16,7 @@ class Config:
     rendezvous: str = "tcp://localhost:2333"
     ipc_name: str = "nanovllm"
     compression: str = "none"
+    svd_rank: int = 512
     greedy: bool = False
     full_vocab_gather: bool = False
     enforce_eager: bool = False
@@ -25,7 +26,7 @@ class Config:
     num_kvcache_blocks: int = -1
 
     def __post_init__(self):
-        if self.compression not in ("none", "int4", "int8"):
+        if self.compression not in ("none", "int4", "int8", "svd"):
             raise ValueError("Unsupported compression")
         if self.compression != "none" and self.tensor_parallel_size != 1:
             raise ValueError("Quantized down projections require TP1 per replica")

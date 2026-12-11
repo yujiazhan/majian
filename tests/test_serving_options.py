@@ -2,6 +2,7 @@ import asyncio
 from collections import deque
 from unittest import TestCase, skipUnless
 import torch
+from app.routing import ReplicaState
 from app.workers import Pool, send_tokens
 from nanovllm.layers.compression import PackedInt4, DynamicInt8
 
@@ -31,6 +32,12 @@ class ServingOptions(TestCase):
                 send_tokens(conn, events, batch_ipc)
             self.assertEqual(len(conn.messages), 3 if batch_ipc else 6)
             pool = Pool.__new__(Pool)
+            pool.track_load = True
+            pool.states = [ReplicaState()]
+            pool.remaining = {key: [5, 3] for key in ('a', 'b')}
+            pool.states[0].pending_prefill = 10
+            pool.states[0].pending_decode = 6
+            pool.load = [16]
             pool.conns = [conn]
             pool.jobs = {key: (0, 8, asyncio.Queue()) for key in ('a', 'b')}
             pool.receive(0)
@@ -38,6 +45,13 @@ class ServingOptions(TestCase):
                                   ('b', [(33,False),(40,True)])]:
                 queue = pool.jobs[key][2]
                 self.assertEqual([queue.get_nowait() for _ in range(queue.qsize())],expected)
+
+            self.assertEqual(pool.states[0].pending_prefill, 0)
+            self.assertEqual(pool.states[0].pending_decode, 1)
+            for key in ('a', 'b'):
+                pool.release(key, finished=True)
+            self.assertEqual(pool.states[0].pending_decode, 0)
+            self.assertEqual(pool.load, [0])
 
     @skipUnless(torch.cuda.is_available(), 'CUDA required')
     def test_quantized_projections(self):

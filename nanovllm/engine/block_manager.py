@@ -26,6 +26,7 @@ class Block:
 class BlockManager:
 
     def __init__(self, num_blocks: int, block_size: int):
+        self.events = None
         self.block_size = block_size
         self.blocks: list[Block] = [Block(i) for i in range(num_blocks)]
         self.hash_to_block_id: dict[int, int] = dict()
@@ -46,6 +47,8 @@ class BlockManager:
         assert block.ref_count == 0
         if block.hash != -1 and self.hash_to_block_id.get(block.hash) == block_id:
             del self.hash_to_block_id[block.hash]
+            if self.events is not None:
+                self.events.append((False, block.hash))
         block.reset()
         self.used_block_ids.add(block_id)
         return block_id
@@ -117,4 +120,6 @@ class BlockManager:
             token_ids = seq.block(i)
             h = self.compute_hash(token_ids, h)
             block.update(h, token_ids)
+            if self.events is not None and h not in self.hash_to_block_id:
+                self.events.append((True, h))
             self.hash_to_block_id[h] = block.block_id

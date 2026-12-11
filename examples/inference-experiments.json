@@ -1,0 +1,343 @@
+{
+  "quality": {
+    "none": {
+      "down_projection_bytes": [
+        1793064960,
+        1793064960
+      ],
+      "completions": {
+        "tokens": 35,
+        "target_nll": 0.9913095389093671,
+        "top1_agreement": 35
+      },
+      "code": {
+        "tokens": 1536,
+        "target_nll": 1.5638099610805511,
+        "top1_agreement": 1536
+      }
+    },
+    "int4": {
+      "down_projection_bytes": [
+        1793064960,
+        476282880
+      ],
+      "completions": {
+        "tokens": 35,
+        "target_nll": 0.9788002950804574,
+        "top1_agreement": 34
+      },
+      "code": {
+        "tokens": 1536,
+        "target_nll": 1.6189454396565754,
+        "top1_agreement": 1442
+      }
+    },
+    "int8": {
+      "down_projection_bytes": [
+        1793064960,
+        896901120
+      ],
+      "completions": {
+        "tokens": 35,
+        "target_nll": 0.9430954251970564,
+        "top1_agreement": 35
+      },
+      "code": {
+        "tokens": 1536,
+        "target_nll": 1.5632734696070354,
+        "top1_agreement": 1482
+      }
+    },
+    "svd": {
+      "down_projection_bytes": [
+        1793064960,
+        452984832
+      ],
+      "completions": {
+        "tokens": 35,
+        "target_nll": 10.274954986572265,
+        "top1_agreement": 0
+      },
+      "code": {
+        "tokens": 1536,
+        "target_nll": 11.900814255078634,
+        "top1_agreement": 12
+      }
+    }
+  },
+  "modes": {
+    "dense": {
+      "summary": {
+        "single_tps": 65.14,
+        "burst_tps": 336.66,
+        "burst_ttft_ms": 384.05
+      },
+      "metrics": {
+        "proposed": 0,
+        "accepted": 0,
+        "prefill_steps": 0,
+        "prefill_sequences": 0
+      },
+      "down_bytes": [
+        1793064960,
+        1793064960
+      ],
+      "rounds": [
+        {
+          "single_tps": 65.81476854622933,
+          "burst_tps": 366.9164460112923,
+          "burst_ttft_ms": 325.959907961078
+        },
+        {
+          "single_tps": 64.55989377351203,
+          "burst_tps": 336.655347011157,
+          "burst_ttft_ms": 384.0542039833963
+        },
+        {
+          "single_tps": 65.1406227758732,
+          "burst_tps": 308.7052203524604,
+          "burst_ttft_ms": 452.0056090550497
+        }
+      ],
+      "exact_sequences_vs_dense": {
+        "single": 24,
+        "burst": 24
+      },
+      "sequences_per_scenario": 24
+    },
+    "int8": {
+      "summary": {
+        "single_tps": 63.1,
+        "burst_tps": 326.52,
+        "burst_ttft_ms": 400.74
+      },
+      "metrics": {
+        "proposed": 0,
+        "accepted": 0,
+        "prefill_steps": 0,
+        "prefill_sequences": 0
+      },
+      "down_bytes": [
+        1793064960,
+        896901120
+      ],
+      "rounds": [
+        {
+          "single_tps": 63.17548776859394,
+          "burst_tps": 312.19654813626005,
+          "burst_ttft_ms": 433.39692207518965
+        },
+        {
+          "single_tps": 62.3551541079866,
+          "burst_tps": 326.51771645434815,
+          "burst_ttft_ms": 400.73724498506635
+        },
+        {
+          "single_tps": 63.09502075086449,
+          "burst_tps": 328.32403579245374,
+          "burst_ttft_ms": 394.63485998567194
+        }
+      ],
+      "exact_sequences_vs_dense": {
+        "single": 9,
+        "burst": 6
+      },
+      "sequences_per_scenario": 24
+    },
+    "int4": {
+      "summary": {
+        "single_tps": 68.18,
+        "burst_tps": 284.24,
+        "burst_ttft_ms": 565.71
+      },
+      "metrics": {
+        "proposed": 0,
+        "accepted": 0,
+        "prefill_steps": 0,
+        "prefill_sequences": 0
+      },
+      "down_bytes": [
+        1793064960,
+        476282880
+      ],
+      "rounds": [
+        {
+          "single_tps": 68.18136267126685,
+          "burst_tps": 263.1715992523929,
+          "burst_ttft_ms": 639.3255250295624
+        },
+        {
+          "single_tps": 68.17265829836911,
+          "burst_tps": 288.63859770396664,
+          "burst_ttft_ms": 545.0841510901228
+        },
+        {
+          "single_tps": 70.89007989957652,
+          "burst_tps": 284.23534482488486,
+          "burst_ttft_ms": 565.7074069604278
+        }
+      ],
+      "exact_sequences_vs_dense": {
+        "single": 3,
+        "burst": 6
+      },
+      "sequences_per_scenario": 24
+    },
+    "svd512": {
+      "summary": {
+        "single_tps": 71.47,
+        "burst_tps": 351.03,
+        "burst_ttft_ms": 399.2
+      },
+      "metrics": {
+        "proposed": 0,
+        "accepted": 0,
+        "prefill_steps": 0,
+        "prefill_sequences": 0
+      },
+      "down_bytes": [
+        1793064960,
+        452984832
+      ],
+      "rounds": [
+        {
+          "single_tps": 70.96370319764655,
+          "burst_tps": 351.0277081177433,
+          "burst_ttft_ms": 399.20005097519606
+        },
+        {
+          "single_tps": 72.12269133863452,
+          "burst_tps": 362.0511007942263,
+          "burst_ttft_ms": 383.6608949350193
+        },
+        {
+          "single_tps": 71.46530910404252,
+          "burst_tps": 333.6407572387002,
+          "burst_ttft_ms": 440.58089097961783
+        }
+      ],
+      "exact_sequences_vs_dense": {
+        "single": 0,
+        "burst": 0
+      },
+      "sequences_per_scenario": 24
+    },
+    "batch-ipc": {
+      "summary": {
+        "single_tps": 66.55,
+        "burst_tps": 366.05,
+        "burst_ttft_ms": 325.12
+      },
+      "metrics": {
+        "proposed": 0,
+        "accepted": 0,
+        "prefill_steps": 0,
+        "prefill_sequences": 0
+      },
+      "down_bytes": [
+        1793064960,
+        1793064960
+      ],
+      "rounds": [
+        {
+          "single_tps": 66.5524608761069,
+          "burst_tps": 366.0522413410625,
+          "burst_ttft_ms": 325.9577869903296
+        },
+        {
+          "single_tps": 66.70141805196126,
+          "burst_tps": 394.9138404398344,
+          "burst_ttft_ms": 275.57023405097425
+        },
+        {
+          "single_tps": 66.3546422397711,
+          "burst_tps": 364.6007481319321,
+          "burst_ttft_ms": 325.1226480351761
+        }
+      ],
+      "exact_sequences_vs_dense": {
+        "single": 24,
+        "burst": 21
+      },
+      "sequences_per_scenario": 24
+    },
+    "batch3ms": {
+      "summary": {
+        "single_tps": 62.62,
+        "burst_tps": 291.16,
+        "burst_ttft_ms": 497.4
+      },
+      "metrics": {
+        "proposed": 0,
+        "accepted": 0,
+        "prefill_steps": 46,
+        "prefill_sequences": 48
+      },
+      "down_bytes": [
+        1793064960,
+        1793064960
+      ],
+      "rounds": [
+        {
+          "single_tps": 62.61814140002044,
+          "burst_tps": 291.1633817576028,
+          "burst_ttft_ms": 497.39984096959233
+        },
+        {
+          "single_tps": 62.3967519461678,
+          "burst_tps": 285.6777849471606,
+          "burst_ttft_ms": 514.3620949238539
+        },
+        {
+          "single_tps": 62.928770199062285,
+          "burst_tps": 308.14216080591,
+          "burst_ttft_ms": 452.76444300543517
+        }
+      ],
+      "exact_sequences_vs_dense": {
+        "single": 24,
+        "burst": 22
+      },
+      "sequences_per_scenario": 24
+    },
+    "lookup4": {
+      "summary": {
+        "single_tps": 61.43,
+        "burst_tps": 327.04,
+        "burst_ttft_ms": 401.41
+      },
+      "metrics": {
+        "proposed": 138,
+        "accepted": 69,
+        "prefill_steps": 0,
+        "prefill_sequences": 0
+      },
+      "down_bytes": [
+        1793064960,
+        1793064960
+      ],
+      "rounds": [
+        {
+          "single_tps": 61.167448482255224,
+          "burst_tps": 283.74944964714905,
+          "burst_ttft_ms": 524.1887959418818
+        },
+        {
+          "single_tps": 61.42652308468986,
+          "burst_tps": 357.537516594821,
+          "burst_ttft_ms": 336.82525192853063
+        },
+        {
+          "single_tps": 63.166555234721564,
+          "burst_tps": 327.03620062734285,
+          "burst_ttft_ms": 401.40883601270616
+        }
+      ],
+      "exact_sequences_vs_dense": {
+        "single": 18,
+        "burst": 23
+      },
+      "sequences_per_scenario": 24
+    }
+  }
+}

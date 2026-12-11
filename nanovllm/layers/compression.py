@@ -51,9 +51,34 @@ class DynamicInt8(nn.Module):
         return output.reshape(*x.shape[:-1],output.size(-1))
 
 
+class FactoredLinear(nn.Module):
+    def __init__(self, weight, rank):
+        super().__init__()
+        if rank <= 0 or rank*(weight.size(0)+weight.size(1)) >= weight.numel():
+            raise ValueError("rank must yield fewer stored elements than the dense matrix")
+        # Oversample the factorization, then keep exactly rank singular directions.
+        u,s,v = torch.svd_lowrank(weight.float(),q=min(rank+16,min(weight.shape)),niter=2)
+        self.register_buffer("left",(u[:,:rank]*s[:rank]).to(weight.dtype).contiguous())
+        self.register_buffer("right",v[:,:rank].T.to(weight.dtype).contiguous())
+
+    def forward(self, x):
+        return F.linear(F.linear(x,self.right),self.left)
+
+
 @torch.no_grad()
-def configure_down_projections(model, mode):
-    factories = {"int4": PackedInt4, "int8": DynamicInt8}
+def configure_down_projections(model, mode, rank=512):
+    if mode == "svd":
+        weight = model.model.layers[0].mlp.down_proj.weight
+        with torch.random.fork_rng(devices=[weight.device] if weight.is_cuda else []):
+            torch.random.default_generator.manual_seed(2026)
+            if weight.is_cuda:
+                torch.cuda.default_generators[weight.device.index].manual_seed(2026)
+            return _configure(model, mode, lambda w: FactoredLinear(w, rank))
+    return _configure(model, mode)
+
+
+def _configure(model, mode, svd_factory=None):
+    factories = {"int4": PackedInt4, "int8": DynamicInt8, "svd": svd_factory}
     if mode != "none" and mode not in factories:
         raise ValueError(f"Unsupported MLP compression: {mode}")
     dense_bytes = stored_bytes = 0
