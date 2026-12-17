@@ -2,7 +2,37 @@
 
 选择一个 Git 仓库，用自然语言提问，查看流式答案与对应提交的代码片段。默认索引码间自身。支持 Python、C/C++/CUDA、Go、Rust、JavaScript、TypeScript、Markdown 源文件。服务按启动时的提交生成索引，引用页展示路径和行号。达到输出长度上限时回答可能截断。
 
-## 项目贡献
+## Majian-Serve v3 · 推理引擎实验分支
+
+[源码](https://github.com/yujiazhan/majian/tree/v3-infra) · [测试方法](https://github.com/yujiazhan/majian/blob/v3-infra/BENCHMARK_V3.md) · [逐轮数据](https://github.com/yujiazhan/majian/tree/v3-infra/examples/v3)
+
+主分支保留代码问答服务和原有实验。要运行下面的 v3 调度与 CUDA 内核，请切换到 **`v3-infra`**。
+
+### 两路生成中途插入 980 个输入 token，会发生什么？
+
+![真实混合步回放，紫色为 eager，绿色为动态分段图和一步预执行](examples/mixed-replay.gif)
+
+**单卡 RTX 3090 · Qwen3-4B · FA2 · 8 倍慢放**。上方是 eager 混合步，下方开启动态分段图及一步预执行。A、B 各占一个解码位置，每个满步剩下 62 个位置处理新请求，最后一步处理 50 个。小刻度表示 A、B 各自新增的输出 token。
+
+同一组输入，两次运行从新请求加入时对齐。第 16 步结束时，新请求拿到首个 token，混合阶段累计耗时分别为 **739.4 ms 和 286.3 ms**。三条请求完整生成的 101 个 token ID 全部一致。[逐步计时](https://github.com/yujiazhan/majian/blob/v3-infra/examples/v3/pipeline-flash2.json)来自 seed 1 的引擎实测，条内动画为插值，完成步数由记录决定。这里没有测量 HTTP 排队或网络传输。
+
+### 单卡 8B 引擎实测
+
+| Qwen3-8B · B=8 | 稳态 Decode | 整轮生成 |
+|---|---:|---:|
+| BF16 + FA2 | 381.68 tok/s | 342.03 tok/s |
+| Triton W4 + INT8 KV | 461.69 tok/s | 372.77 tok/s |
+| CUDA W4 + INT8 KV | **881.53 tok/s** | **660.15 tok/s** |
+
+每条输入 128、输出 64，预热后三轮中位数。整轮含首步，不含 HTTP。CUDA W4 的整轮吞吐达到同精度 Triton 路径的 **1.77 倍**。本地 HumanEval 单样本通过数为 BF16 的 115/164、CUDA W4 + INT8 KV 的 109/164。4B 泊松流量下，动态分段图配合一步预执行没有降低 TTFT P95。[质量、延迟与复现条件](https://github.com/yujiazhan/majian/blob/v3-infra/BENCHMARK_V3.md)
+
+```bash
+git clone --branch v3-infra --single-branch https://github.com/yujiazhan/majian.git majian-v3
+```
+
+---
+
+## 主分支项目贡献
 
 | 技术 | 实现与验证 |
 | --- | --- |
