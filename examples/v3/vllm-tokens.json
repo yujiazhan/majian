@@ -1,0 +1,58 @@
+{
+  "args": {
+    "model": "models/Qwen3-8B",
+    "quant": "vllm",
+    "attn": "flash2",
+    "length": 128,
+    "output": 64,
+    "rounds": 3,
+    "limit": 32768,
+    "overlap": false,
+    "eager": false
+  },
+  "torch": "2.14.0+cu130",
+  "rows": [
+    {
+      "batch": 1,
+      "repeat": 0,
+      "e2e_tps": 49.0554434141686
+    },
+    {
+      "batch": 1,
+      "repeat": 1,
+      "e2e_tps": 48.863367084409276
+    },
+    {
+      "batch": 1,
+      "repeat": 2,
+      "e2e_tps": 48.97982148578335
+    },
+    {
+      "batch": 8,
+      "repeat": 0,
+      "e2e_tps": 340.08441460579576
+    },
+    {
+      "batch": 8,
+      "repeat": 1,
+      "e2e_tps": 340.99288148974506
+    },
+    {
+      "batch": 8,
+      "repeat": 2,
+      "e2e_tps": 339.8049209344299
+    }
+  ],
+  "summary": {
+    "1": {
+      "e2e_tps": 48.97982148578335
+    },
+    "8": {
+      "e2e_tps": 340.08441460579576
+    }
+  },
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "git": "5e2a0565e67465be8984743f1bf4e74c395d364d",
+  "diff_sha256": "c0c2cbe62f41652df8ef1f44e3533ffd17951995cdc658393a187cf6f9e25c74",
+  "version": "0.35.0"
+}

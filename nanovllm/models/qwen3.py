@@ -74,6 +74,11 @@ class Qwen3Attention(nn.Module):
         positions: torch.Tensor,
         hidden_states: torch.Tensor,
     ) -> torch.Tensor:
+        q, k, v = self.prepare_qkv(positions, hidden_states)
+        o = self.attn(q, k, v)
+        return self.o_proj(o.flatten(1, -1))
+
+    def prepare_qkv(self, positions, hidden_states):
         qkv = self.qkv_proj(hidden_states)
         q, k, v = qkv.split([self.q_size, self.kv_size, self.kv_size], dim=-1)
         q = q.view(-1, self.num_heads, self.head_dim)
@@ -83,9 +88,7 @@ class Qwen3Attention(nn.Module):
             q = self.q_norm(q)
             k = self.k_norm(k)
         q, k = self.rotary_emb(positions, q, k)
-        o = self.attn(q, k, v)
-        output = self.o_proj(o.flatten(1, -1))
-        return output
+        return q, k, v
 
 
 class Qwen3MLP(nn.Module):

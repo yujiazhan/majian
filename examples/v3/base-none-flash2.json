@@ -1,0 +1,81 @@
+{
+  "args": {
+    "model": "models/Qwen3-8B",
+    "quant": "none",
+    "attn": "flash2",
+    "length": 128,
+    "output": 64,
+    "rounds": 3,
+    "limit": 32768,
+    "eager": false
+  },
+  "torch": "2.13.0a0+9186a08b2c.nv26.07",
+  "rows": [
+    {
+      "batch": 1,
+      "repeat": 0,
+      "prefill_first_ms": 44.37320400029421,
+      "decode_tps": 49.29624269357272,
+      "e2e_tps": 48.397919551836644
+    },
+    {
+      "batch": 1,
+      "repeat": 1,
+      "prefill_first_ms": 43.650561943650246,
+      "decode_tps": 49.265976128565896,
+      "e2e_tps": 48.39569082635609
+    },
+    {
+      "batch": 1,
+      "repeat": 2,
+      "prefill_first_ms": 42.88255516439676,
+      "decode_tps": 49.27466847938271,
+      "e2e_tps": 48.43206978481506
+    },
+    {
+      "batch": 8,
+      "repeat": 0,
+      "prefill_first_ms": 167.472684988752,
+      "decode_tps": 389.6240460291243,
+      "e2e_tps": 350.434029413573
+    },
+    {
+      "batch": 8,
+      "repeat": 1,
+      "prefill_first_ms": 166.1648009903729,
+      "decode_tps": 389.51108415061896,
+      "e2e_tps": 350.66051907903096
+    },
+    {
+      "batch": 8,
+      "repeat": 2,
+      "prefill_first_ms": 166.2150879856199,
+      "decode_tps": 389.48668177586427,
+      "e2e_tps": 350.6285117507857
+    }
+  ],
+  "summary": {
+    "1": {
+      "prefill_first_ms": 43.650561943650246,
+      "decode_tps": 49.27466847938271,
+      "e2e_tps": 48.397919551836644
+    },
+    "8": {
+      "prefill_first_ms": 166.2150879856199,
+      "decode_tps": 389.51108415061896,
+      "e2e_tps": 350.6285117507857
+    }
+  },
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "git": "5e2a0565e67465be8984743f1bf4e74c395d364d",
+  "diff_sha256": "ab642964f325c6acc8d438e9301766cee631c48a1c35acbe13c2002452ea6029",
+  "kv_slots": 33536,
+  "quant_stats": null,
+  "quality": {
+    "ppl": 12.885356939006506,
+    "nll": 83755.45167541504,
+    "targets": 32767,
+    "window": 512,
+    "token_sha256": "5f1a0d9a9997c0ec4770e83ff2b4a8b616f15e9bd7efa7abea24a024ce6203fb"
+  }
+}

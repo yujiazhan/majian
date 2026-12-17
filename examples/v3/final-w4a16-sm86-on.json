@@ -1,0 +1,88 @@
+{
+  "args": {
+    "model": "models/Qwen3-8B",
+    "quant": "w4a16-sm86",
+    "attn": "triton-int8kv",
+    "length": 128,
+    "output": 64,
+    "rounds": 3,
+    "limit": 32768,
+    "overlap": true,
+    "eager": false
+  },
+  "torch": "2.13.0a0+9186a08b2c.nv26.07",
+  "rows": [
+    {
+      "batch": 1,
+      "repeat": 0,
+      "prefill_first_ms": 60.669805156067014,
+      "decode_tps": 122.52593397865246,
+      "e2e_tps": 111.33204395577121
+    },
+    {
+      "batch": 1,
+      "repeat": 1,
+      "prefill_first_ms": 60.50391215831041,
+      "decode_tps": 130.45099744418476,
+      "e2e_tps": 117.76501278833327
+    },
+    {
+      "batch": 1,
+      "repeat": 2,
+      "prefill_first_ms": 62.305324943736196,
+      "decode_tps": 123.75041424495748,
+      "e2e_tps": 112.0052799808375
+    },
+    {
+      "batch": 8,
+      "repeat": 0,
+      "prefill_first_ms": 205.14261885546148,
+      "decode_tps": 884.7844176272129,
+      "e2e_tps": 660.8262328587005
+    },
+    {
+      "batch": 8,
+      "repeat": 1,
+      "prefill_first_ms": 204.81398701667786,
+      "decode_tps": 871.839899725517,
+      "e2e_tps": 653.9690469505069
+    },
+    {
+      "batch": 8,
+      "repeat": 2,
+      "prefill_first_ms": 202.41254102438688,
+      "decode_tps": 862.3463590289705,
+      "e2e_tps": 650.6743203700112
+    }
+  ],
+  "summary": {
+    "1": {
+      "prefill_first_ms": 60.669805156067014,
+      "decode_tps": 123.75041424495748,
+      "e2e_tps": 112.0052799808375
+    },
+    "8": {
+      "prefill_first_ms": 204.81398701667786,
+      "decode_tps": 871.839899725517,
+      "e2e_tps": 653.9690469505069
+    }
+  },
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "git": "5e2a0565e67465be8984743f1bf4e74c395d364d",
+  "diff_sha256": "c0c2cbe62f41652df8ef1f44e3533ffd17951995cdc658393a187cf6f9e25c74",
+  "kv_slots": 195104,
+  "quant_stats": {
+    "mode": "w4a16-sm86",
+    "layers_replaced": 144,
+    "dense_gb": 13.892,
+    "quant_gb": 3.69,
+    "compression_ratio": 3.76
+  },
+  "quality": {
+    "ppl": 13.75061683751624,
+    "nll": 85885.04907417297,
+    "targets": 32767,
+    "window": 512,
+    "token_sha256": "5f1a0d9a9997c0ec4770e83ff2b4a8b616f15e9bd7efa7abea24a024ce6203fb"
+  }
+}

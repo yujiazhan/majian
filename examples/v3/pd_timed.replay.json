@@ -1,0 +1,110 @@
+{
+  "req-0": {
+    "index": 30,
+    "sizes": [
+      2,
+      2
+    ],
+    "observed": [
+      5316,
+      15473
+    ],
+    "predicted": [
+      5316,
+      15473
+    ],
+    "reproduced": true,
+    "max_error": 0.21875,
+    "margin": 0.0
+  },
+  "req-6": {
+    "index": 24,
+    "sizes": [
+      3,
+      3
+    ],
+    "observed": [
+      2038,
+      1045
+    ],
+    "predicted": [
+      2038,
+      1045
+    ],
+    "reproduced": true,
+    "max_error": 0.28125,
+    "margin": 0.125
+  },
+  "req-12": {
+    "index": 57,
+    "sizes": [
+      2,
+      2
+    ],
+    "observed": [
+      323,
+      1075
+    ],
+    "predicted": [
+      323,
+      1075
+    ],
+    "reproduced": true,
+    "max_error": 0.25,
+    "margin": 0.0
+  },
+  "req-14": {
+    "index": 29,
+    "sizes": [
+      2,
+      3
+    ],
+    "observed": [
+      1008,
+      49400
+    ],
+    "predicted": [
+      1008,
+      49400
+    ],
+    "reproduced": true,
+    "max_error": 0.1875,
+    "margin": 0.0
+  },
+  "req-20": {
+    "index": 26,
+    "sizes": [
+      3,
+      3
+    ],
+    "observed": [
+      3766,
+      6358
+    ],
+    "predicted": [
+      3766,
+      6358
+    ],
+    "reproduced": true,
+    "max_error": 0.15625,
+    "margin": 0.0
+  },
+  "req-22": {
+    "index": 3,
+    "sizes": [
+      2,
+      3
+    ],
+    "observed": [
+      15,
+      11
+    ],
+    "predicted": [
+      15,
+      11
+    ],
+    "reproduced": true,
+    "max_error": 0.125,
+    "margin": 0.125
+  }
+}

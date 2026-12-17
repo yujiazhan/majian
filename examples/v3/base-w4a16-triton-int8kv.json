@@ -1,0 +1,87 @@
+{
+  "args": {
+    "model": "models/Qwen3-8B",
+    "quant": "w4a16",
+    "attn": "triton-int8kv",
+    "length": 128,
+    "output": 64,
+    "rounds": 3,
+    "limit": 32768,
+    "eager": false
+  },
+  "torch": "2.13.0a0+9186a08b2c.nv26.07",
+  "rows": [
+    {
+      "batch": 1,
+      "repeat": 0,
+      "prefill_first_ms": 59.16715622879565,
+      "decode_tps": 91.24477123005452,
+      "e2e_tps": 85.37564093316143
+    },
+    {
+      "batch": 1,
+      "repeat": 1,
+      "prefill_first_ms": 58.6775909177959,
+      "decode_tps": 91.95111975484537,
+      "e2e_tps": 86.04117123930352
+    },
+    {
+      "batch": 1,
+      "repeat": 2,
+      "prefill_first_ms": 56.99556600302458,
+      "decode_tps": 92.49710659815725,
+      "e2e_tps": 86.70860732364139
+    },
+    {
+      "batch": 8,
+      "repeat": 0,
+      "prefill_first_ms": 269.3760539405048,
+      "decode_tps": 481.50916663439665,
+      "e2e_tps": 389.02963891675455
+    },
+    {
+      "batch": 8,
+      "repeat": 1,
+      "prefill_first_ms": 270.97115688957274,
+      "decode_tps": 481.32370890534213,
+      "e2e_tps": 388.44048993856404
+    },
+    {
+      "batch": 8,
+      "repeat": 2,
+      "prefill_first_ms": 271.9771070405841,
+      "decode_tps": 481.133503773784,
+      "e2e_tps": 388.02225671491664
+    }
+  ],
+  "summary": {
+    "1": {
+      "prefill_first_ms": 58.6775909177959,
+      "decode_tps": 91.95111975484537,
+      "e2e_tps": 86.04117123930352
+    },
+    "8": {
+      "prefill_first_ms": 270.97115688957274,
+      "decode_tps": 481.32370890534213,
+      "e2e_tps": 388.44048993856404
+    }
+  },
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "git": "5e2a0565e67465be8984743f1bf4e74c395d364d",
+  "diff_sha256": "6fb072ed91c59768084604becc4be72edd42cb122a97df1094d10b356a2fcdf6",
+  "kv_slots": 196208,
+  "quant_stats": {
+    "mode": "w4a16",
+    "layers_replaced": 144,
+    "dense_gb": 13.892,
+    "quant_gb": 3.69,
+    "compression_ratio": 3.76
+  },
+  "quality": {
+    "ppl": 13.740358201477834,
+    "nll": 85860.59415817261,
+    "targets": 32767,
+    "window": 512,
+    "token_sha256": "5f1a0d9a9997c0ec4770e83ff2b4a8b616f15e9bd7efa7abea24a024ce6203fb"
+  }
+}

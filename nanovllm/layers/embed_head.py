@@ -29,6 +29,7 @@ class VocabParallelEmbedding(nn.Module):
         shard_size = param_data.size(0)
         start_idx = self.tp_rank * shard_size
         loaded_weight = loaded_weight.narrow(0, start_idx, shard_size)
+        assert param_data.size() == loaded_weight.size()
         param_data.copy_(loaded_weight)
 
     def forward(self, x: torch.Tensor):
@@ -55,18 +56,27 @@ class ParallelLMHead(VocabParallelEmbedding):
 
     def _local_logits(self, x: torch.Tensor):
         context = get_context()
-        if context.is_prefill:
+        if context.logit_indices is not None:
+            if context.logit_indices.numel() == 0:
+                return x.new_empty((0, self.num_embeddings_per_partition))
+            x = x[context.logit_indices].contiguous()
+        elif context.is_prefill:
             last_indices = context.cu_seqlens_q[1:] - 1
             x = x[last_indices].contiguous()
         return F.linear(x, self.weight)
 
     def greedy(self, x: torch.Tensor):
-        # Rows and vocabulary shards are contiguous. argmax resolves ties by
-        # the first index locally and the first rank globally.
+        """TP-sharded greedy argmax: gathers 2 scalars per sequence per rank instead of full vocab."""
         logits = self._local_logits(x)
+        if logits.size(0) == 0:
+            return logits.new_empty((0,), dtype=torch.long)
+        if self.tp_size == 1:
+            return logits.argmax(dim=-1)
         values, indices = logits.max(dim=-1)
-        candidates = torch.stack((values.float().view(torch.int32),
-                                  (indices + self.vocab_start_idx).int()), dim=-1)
+        candidates = torch.stack(
+            (values.float().view(torch.int32), (indices + self.vocab_start_idx).int()),
+            dim=-1,
+        )
         gathered = [torch.empty_like(candidates) for _ in range(self.tp_size)] if self.tp_rank == 0 else None
         dist.gather(candidates, gathered, dst=0)
         if self.tp_rank != 0:
@@ -77,6 +87,8 @@ class ParallelLMHead(VocabParallelEmbedding):
 
     def forward(self, x: torch.Tensor):
         logits = self._local_logits(x)
+        if logits.size(0) == 0:
+            return logits.new_empty((0, self.num_embeddings)) if self.tp_rank == 0 else None
         if self.tp_size > 1:
             all_logits = [torch.empty_like(logits) for _ in range(self.tp_size)] if self.tp_rank == 0 else None
             dist.gather(logits, all_logits, 0)

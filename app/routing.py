@@ -1,9 +1,8 @@
 """A replica-local advisory index. The worker remains authoritative on KV reuse."""
-
+from nanovllm.engine.block_manager import BlockManager
 
 
 def prefix_hashes(ids, size):
-    from nanovllm.engine.block_manager import BlockManager
     prefix = -1
     # The engine always evaluates the final prompt token.
     for start in range(0, len(ids)-size, size):
@@ -19,7 +18,16 @@ class ReplicaState:
         # Initial estimates are replaced by observed step times (seconds/token).
         self.prefill_seconds = 0.0001
         self.decode_seconds = 0.01
-        self.computed = self.reused = 0
+        self.computed = self.reused = self.decoded = 0
+
+    def observe_step(self, prefill_n, decode_n, duration, reused):
+        self.decoded += decode_n
+        if prefill_n and decode_n:
+            # Mixed wall time is not attributable to either phase alone.
+            self.computed += prefill_n
+            self.reused += reused
+        else:
+            self.observe(bool(prefill_n), prefill_n + decode_n, duration, reused)
 
     def observe(self, prefill, count, duration, reused):
         per_token = duration / max(1, count)

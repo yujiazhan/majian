@@ -82,7 +82,7 @@ if __name__=='__main__':
     args=parser.parse_args()
     with open(Path(args.out).with_suffix('.log'),'w') as log:
         proc=subprocess.Popen(['./run.sh','--groups',args.groups,'--routing',args.policy,'--port',str(args.port),
-                               '--chunk','768','--cuda-graph','--benchmark','--routing-metrics'],stdout=log,stderr=subprocess.STDOUT)
+                               '--chunk','768','--cuda-graph','--benchmark'],stdout=log,stderr=subprocess.STDOUT)
         try:
             asyncio.run(run(args))
         finally:

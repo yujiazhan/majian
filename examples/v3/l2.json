@@ -1,0 +1,37 @@
+{
+  "gpu_kv_tokens_capacity": 24688,
+  "prompts_sent_pass1": 52,
+  "telemetry_after_fill": {
+    "prompt_blocks_total": 1612,
+    "gpu_prefix_hits": 0,
+    "cpu_offload_hits": 0,
+    "gpu_evictions": 122,
+    "cpu_evictions": 0,
+    "gpu_blocks_total": 1543,
+    "gpu_blocks_used": 0,
+    "gpu_blocks_cached_free": 1542,
+    "gpu_blocks_unused": 1,
+    "gpu_prefix_hit_rate": 0.0,
+    "total_prefix_hit_rate": 0.0,
+    "cpu_blocks_total": 896,
+    "d2h_blocks": 122,
+    "h2d_blocks": 0
+  },
+  "telemetry_after_l2_rehit": {
+    "prompt_blocks_total": 1736,
+    "gpu_prefix_hits": 0,
+    "cpu_offload_hits": 124,
+    "gpu_evictions": 250,
+    "cpu_evictions": 0,
+    "gpu_blocks_total": 1543,
+    "gpu_blocks_used": 0,
+    "gpu_blocks_cached_free": 1542,
+    "gpu_blocks_unused": 1,
+    "gpu_prefix_hit_rate": 0.0,
+    "total_prefix_hit_rate": 0.0714,
+    "cpu_blocks_total": 896,
+    "d2h_blocks": 250,
+    "h2d_blocks": 124
+  },
+  "l2_prefetch_exact_token_match": "4/4"
+}
